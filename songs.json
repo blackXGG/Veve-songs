@@ -1,0 +1,20 @@
+[
+  {
+    "titel": "frontstreet boys",
+    "bild": "frontstreet-boys.jpg",
+    "link": "https://www.youtube.com/watch?v=HY0QcjaN-yE"
+  },
+  {
+    "titel": "Out of sync",
+    "bild": "out-of-sync.jpg",
+    "link": "https://www.youtube.com/watch?v=yh0utx2DGkg"
+  },
+  {
+    "titel": "first christmas",
+    "bild": "first-christmas.jpg",
+    "info": "Unser Weihnachtssong",
+    "link": "",
+    "status": "Premiere",
+    "premiere": "2026-12-24T18:00:00+01:00"
+  }
+]
