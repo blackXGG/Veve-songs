@@ -70,21 +70,22 @@
   .tabs a { padding: 9px 24px; border-radius: 99px; color: #94a3b8; font-weight: 600; text-decoration: none; }
   .tabs a[aria-current] { background: #f1f5f9; color: #080c14; }
   .seite { flex: 1; min-height: 0; }
-  .seite[hidden] { display: none; }
+  .seite[hidden] { display: none !important; }
+  body[data-seite="studio"] header { padding: 6px 20px; }
   #songs { display: flex; flex-direction: column; justify-content: center; }
   #buehne { --w: min(640px, 74vw, (100vh - 220px) * 1.77); }
   #studio iframe { width: 100%; height: 100%; border: 0; display: block; }
   #bmd { overflow-y: auto; padding: 6vh 20px; text-align: center; }
   #bmd h1 { font-size: clamp(3rem, 10vw, 6rem); }
-  .crew { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; max-width: 850px; margin: 5vh auto; }
+  .crew { max-width: 850px; margin: 5vh auto; text-align: left; }
   .person {
-    padding: 32px 16px; border-radius: 22px; color: inherit; text-decoration: none; font-weight: 900; font-size: 1.35rem;
-    background: linear-gradient(color-mix(in srgb, var(--auge) 22%, #0f1626), #0f1626); border: 1px solid #ffffff14; transition: transform .2s, border-color .2s;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 22px 24px; margin-bottom: 12px;
+    border-left: 8px solid var(--auge); border-radius: 6px 18px 18px 6px; text-decoration: none; color: var(--auge);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--auge) 20%, transparent), transparent);
+    font-weight: 900; font-size: clamp(1.8rem, 7vw, 3.5rem); letter-spacing: -.04em; transition: padding .2s;
   }
-  .person:hover, .person:focus-visible { transform: translateY(-6px); border-color: var(--auge); }
-  .person small { display: block; margin-top: 4px; color: #94a3b8; font-size: .85rem; font-weight: 400; }
-  .kopf { width: 96px; height: 96px; margin-bottom: 18px; }
-  .kopf::before, .kopf::after { top: 46px; width: 30px; height: 12px; }
+  .person:hover, .person:focus-visible { padding-left: 40px; }
+  .person small { color: #94a3b8; font-size: .85rem; font-weight: 400; letter-spacing: 0; }
   #kanaele { max-width: 850px; margin: 0 auto; }
   #kanaele a { display: flex; justify-content: space-between; padding: 18px 8px; border-bottom: 1px solid #ffffff1f; color: inherit; font-weight: 600; text-decoration: none; }
   #kanaele a:hover { background: #ffffff0a; }
@@ -170,8 +171,6 @@ function badgeText(song) {
 
 const fenster = document.getElementById("fenster");
 const inhalt = document.getElementById("inhalt");
-let studioUrl = "studio.html";
-
 function link(klasse, url, text) {
   const a = element("a", klasse, text);
   a.href = url; a.target = "_blank"; a.rel = "noopener";
@@ -181,6 +180,13 @@ function link(klasse, url, text) {
 function wechseln() {
   const wahl = location.hash.slice(1);
   const seite = ["studio", "bmd"].includes(wahl) ? wahl : "songs";
+  // Schutz: falls studio.html aus Versehen wieder diese Seite ist
+  try {
+    if (parent !== self && parent.document.querySelector("#studio iframe")) {
+      document.body.textContent = "In studio.html ist nicht dein Studio drin. Bitte die richtige Datei hochladen.";
+      return;
+    }
+  } catch {}
   setzeRichtung(0);
   if (fenster.open) fenster.close();
   document.body.dataset.seite = seite;
@@ -192,7 +198,7 @@ function wechseln() {
     const rahmen = document.createElement("iframe");
     rahmen.title = "VEVE Studio";
     rahmen.allow = "microphone; autoplay; clipboard-write; fullscreen";
-    rahmen.src = studioUrl;
+    rahmen.src = "studio.html";
     studio.append(rahmen);
   }
   if (seite === "songs") zeigen();
@@ -338,13 +344,10 @@ addEventListener("resize", zeigen);
 fetch("einstellungen.json", { cache: "no-cache" })
   .then(r => r.json())
   .then(e => {
-    studioUrl = e.studio || studioUrl;
     (e.artists || []).forEach(a => {
       const karte = link("person", a.youtube || "#bmd", "");
-      const kopf = element("div", "kopf");
-      kopf.style.setProperty("--auge", a.farbe);
       karte.style.setProperty("--auge", a.farbe);
-      karte.append(kopf, a.name, element("small", "", "YouTube-Kanal ↗"));
+      karte.append(element("span", "", a.name), element("small", "", "YouTube ↗"));
       document.getElementById("crew").append(karte);
     });
     [["Unsere Songs auf YouTube", e.youtube], ["SoundCloud", e.soundcloud], ["Discord", e.discord]]
