@@ -1,20 +1,24 @@
 [
   {
-    "titel": "Frontstreet boys",
+    "titel": "frontstreet boys",
     "bild": "frontstreet-boys.jpg",
-    "link": "https://www.youtube.com/watch?v=HY0QcjaN-yE"
+    "link": "https://www.youtube.com/watch?v=HY0QcjaN-yE",
+    "farbe": "#a855f7"
   },
   {
     "titel": "Out of sync",
     "bild": "out-of-sync.jpg",
-    "link": "https://www.youtube.com/watch?v=yh0utx2DGkg"
+    "link": "https://www.youtube.com/watch?v=yh0utx2DGkg",
+    "farbe": "#3b82f6"
   },
   {
-    "titel": "First christmas",
+    "titel": "first christmas",
     "bild": "first-christmas.jpg",
-    "info": "",
-    "link": "https://www.youtube.com/watch?v=pdIn9_RTWD4",
+    "info": "Unser Weihnachtssong",
+    "link": "",
     "status": "Premiere",
-    "premiere": "2026-12-24T16:00:00+01:00"
+    "premiere": "2026-12-24T18:00:00+01:00",
+    "farbe": "#ef4444",
+    "schnee": true
   }
 ]

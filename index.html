@@ -6,12 +6,13 @@
 <title>VEVE Songs</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap" rel="stylesheet">
 <style>
+  @property --farbe { syntax: "<color>"; inherits: true; initial-value: #22d3ee; }
   * { box-sizing: border-box; margin: 0; }
   body {
     height: 100vh; height: 100dvh; overflow: hidden; color: #f1f5f9;
     font-family: Inter, sans-serif; display: flex; flex-direction: column;
-    justify-content: center; align-items: center; gap: 5vh; touch-action: pan-y;
-    background: #080c14 radial-gradient(circle at 12% 0%, #22d3ee18, transparent 40%);
+    justify-content: center; align-items: center; gap: 3vh; transition: --farbe .6s; touch-action: pan-y;
+    background: #080c14 radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--farbe) 28%, transparent), transparent 70%);
   }
   h1 { font-size: clamp(2rem, 6vw, 4rem); font-weight: 900; letter-spacing: -.03em; }
   #buehne { position: relative; width: 100%; --w: min(560px, 74vw); height: calc(var(--w) * .5625 + 100px); }
@@ -26,11 +27,11 @@
   }
   .bild img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .platzhalter { padding: 20px; font-weight: 900; font-size: 1.5rem; color: #94a3b8; }
-  .aktiv .bild, .karte:focus-visible .bild { border-color: #22d3ee; box-shadow: 0 0 50px #22d3ee40; }
+  .aktiv .bild, .karte:focus-visible .bild { border-color: var(--farbe); box-shadow: 0 0 50px color-mix(in srgb, var(--farbe) 45%, transparent); }
   .karte:focus-visible { outline: none; }
   .badge {
     position: absolute; top: 12px; right: 12px; padding: 8px 14px; border-radius: 99px;
-    background: #22d3ee; color: #080c14; font-weight: 900; font-variant-numeric: tabular-nums;
+    background: #f1f5f9; color: #080c14; font-weight: 900; font-variant-numeric: tabular-nums;
   }
   .badge:empty { display: none; }
   .links .badge { right: auto; left: 12px; }
@@ -39,12 +40,40 @@
   .titel { font-weight: 600; font-size: 1.15rem; }
   .info, #meldung { color: #94a3b8; font-size: .9rem; margin-top: 6px; padding: 0 16px; text-align: center; }
   @media (prefers-reduced-motion: reduce) { .karte { transition: none; } }
+  nav { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .knopf {
+    font: 600 .95rem Inter, sans-serif; color: #f1f5f9; background: #182133; cursor: pointer;
+    border: 2px solid var(--farbe); border-radius: 99px; padding: 10px 18px; text-decoration: none;
+  }
+  .knopf[hidden] { display: none; }
+  #schnee { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 200; }
+  dialog {
+    margin: auto; width: min(900px, 94vw); padding: 20px; text-align: center; color: #f1f5f9;
+    background: #0f1626; border: 2px solid var(--farbe); border-radius: 18px;
+  }
+  dialog::backdrop { background: #000c; }
+  dialog iframe { width: 100%; aspect-ratio: 16/9; border: 0; margin-bottom: 14px; }
+  .crew { display: flex; justify-content: center; gap: 7vw; margin: 24px 0; }
+  .kopf { width: 72px; height: 72px; margin: 0 auto 10px; background: #0b0b0f; position: relative; border: 2px solid #27334b; }
+  .kopf::before, .kopf::after { content: ""; position: absolute; top: 34px; width: 22px; height: 9px; background: var(--auge); box-shadow: 0 0 12px var(--auge); }
+  .kopf::before { left: 6px; }
+  .kopf::after { right: 6px; }
 </style>
 </head>
 <body>
 <h1>Unsere Songs</h1>
 <main id="buehne"></main>
+<nav>
+  <button class="knopf" id="zufall">Zufallssong</button>
+  <button class="knopf" id="ueber">Über uns</button>
+  <a class="knopf" id="studio" target="_blank" rel="noopener" hidden>VEVE Studio</a>
+</nav>
 <p id="meldung"></p>
+<canvas id="schnee"></canvas>
+<dialog id="fenster">
+  <div id="inhalt"></div>
+  <form method="dialog"><button class="knopf">Schließen</button></form>
+</dialog>
 
 <script>
 // Songs werden NICHT hier eingetragen, sondern in songs.json
@@ -96,6 +125,81 @@ function badgeText(song) {
   return `${song.status || "Premiere"} in ${tage ? tage + " T " : ""}${zeit}`;
 }
 
+const fenster = document.getElementById("fenster");
+const inhalt = document.getElementById("inhalt");
+let crew = [];
+
+function oeffnen(...teile) {
+  setzeRichtung(0);
+  inhalt.replaceChildren(...teile);
+  fenster.showModal();
+}
+// Video beim Schließen stoppen
+fenster.addEventListener("close", () => inhalt.replaceChildren());
+
+function abspielen(song, id) {
+  const video = document.createElement("iframe");
+  video.referrerPolicy = "strict-origin-when-cross-origin";
+  video.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+  video.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`;
+  video.title = song.titel;
+  const yt = element("a", "knopf", "Auf YouTube öffnen");
+  yt.href = song.link; yt.target = "_blank"; yt.rel = "noopener";
+  const zeile = element("p", "info");
+  zeile.append(yt);
+  oeffnen(video, zeile);
+}
+
+document.getElementById("ueber").onclick = () => {
+  const reihe = element("div", "crew");
+  crew.forEach(a => {
+    const person = element("div", "");
+    const kopf = element("div", "kopf");
+    kopf.style.setProperty("--auge", a.farbe);
+    person.append(kopf, element("div", "titel", a.name));
+    reihe.append(person);
+  });
+  oeffnen(element("h2", "", "VEVE"), element("p", "info", "Die Artists von VEVE"), reihe);
+};
+
+document.getElementById("zufall").onclick = () => {
+  const n = karten.length;
+  if (n < 2) return;
+  setzeRichtung(0);
+  // immer ein anderer Song als der aktuelle
+  let rest = n * 3 + 1 + Math.floor(Math.random() * (n - 1));
+  const knopf = document.getElementById("zufall");
+  knopf.disabled = true;
+  const dreh = setInterval(() => {
+    weiter(1);
+    if (!--rest) { clearInterval(dreh); knopf.disabled = false; }
+  }, 140);
+};
+
+// Schnee
+const flaeche = document.getElementById("schnee"), stift = flaeche.getContext("2d");
+const flocken = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.5 }));
+let schneit = false;
+function fallen() {
+  flaeche.width = innerWidth; flaeche.height = innerHeight;
+  if (!schneit) return;
+  stift.fillStyle = "#ffffffcc";
+  flocken.forEach(f => {
+    f.y = (f.y + f.r * .0007) % 1;
+    stift.beginPath();
+    stift.arc(f.x * innerWidth + Math.sin(f.y * 12 + f.r * 5) * 15, f.y * innerHeight, f.r, 0, 7);
+    stift.fill();
+  });
+  requestAnimationFrame(fallen);
+}
+function stimmung(song) {
+  document.body.style.setProperty("--farbe", song.farbe || "#22d3ee");
+  const soll = !!song.schnee && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (soll === schneit) return;
+  schneit = soll;
+  fallen();
+}
+
 function bauen(songs) {
   karten = songs.map((song, i) => {
     const a = element("a", "karte");
@@ -107,6 +211,12 @@ function bauen(songs) {
     text.append(element("div", "titel", song.titel));
     if (song.info) text.append(element("div", "info", song.info));
     a.append(bild, text);
+    a.addEventListener("click", e => {
+      const id = videoId(song.link || "");
+      if (!id || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      abspielen(song, id);
+    });
     a.addEventListener("focus", () => { if (a.matches(":focus-visible")) { aktiv = i; zeigen(); } });
     buehne.append(a);
     return { a, badge, song };
@@ -142,6 +252,7 @@ function zeigen() {
     platz(k.a, d, breite);
     k.d = d;
   });
+  if (n) stimmung(karten[aktiv].song);
 }
 
 function weiter(schritt) {
@@ -159,13 +270,14 @@ function setzeRichtung(neu) {
 }
 
 addEventListener("pointermove", e => {
-  if (e.pointerType !== "mouse") return;
+  if (e.pointerType !== "mouse" || fenster.open) return;
   const x = e.clientX / innerWidth;
   setzeRichtung(x < 1/3 ? -1 : x > 2/3 ? 1 : 0);
 });
 document.documentElement.addEventListener("mouseleave", () => setzeRichtung(0));
 addEventListener("blur", () => setzeRichtung(0));
 addEventListener("keydown", e => {
+  if (fenster.open) return;
   if (e.key === "ArrowLeft") weiter(-1);
   if (e.key === "ArrowRight") weiter(1);
 });
@@ -173,9 +285,17 @@ let startX = 0;
 addEventListener("touchstart", e => startX = e.touches[0].clientX, { passive: true });
 addEventListener("touchend", e => {
   const dx = e.changedTouches[0].clientX - startX;
-  if (Math.abs(dx) > 40) weiter(dx < 0 ? 1 : -1);
+  if (!fenster.open && Math.abs(dx) > 40) weiter(dx < 0 ? 1 : -1);
 });
 addEventListener("resize", zeigen);
+
+fetch("einstellungen.json", { cache: "no-cache" })
+  .then(r => r.json())
+  .then(e => {
+    crew = e.artists || [];
+    if (e.studio) { const l = document.getElementById("studio"); l.href = e.studio; l.hidden = false; }
+  })
+  .catch(() => document.getElementById("meldung").textContent = "einstellungen.json konnte nicht geladen werden.");
 
 fetch("songs.json", { cache: "no-cache" })
   .then(r => { if (!r.ok) throw new Error("Datei nicht gefunden"); return r.json(); })
