@@ -164,13 +164,20 @@
     }
   </style>
 <style>
-  /* Studio-Tabs am Computer als Leiste links */
-  @media (min-width: 900px) {
-    body { padding-left: 160px; }
-    body > header, header.sticky { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-    header nav { position: fixed; left: 12px; top: 16px; width: 136px !important; flex-direction: column; align-items: stretch; z-index: 45; }
-    header nav button { flex: none !important; justify-content: flex-start; padding-top: 14px; padding-bottom: 14px; }
-  }
+  /* Leiste: Schritte links, Song und Werkzeuge rechts */
+  body > header { background: linear-gradient(#080c14, #0d1424) !important; border: 0 !important; box-shadow: 0 1px 0 #22d3ee40, 0 12px 30px #0006; }
+  body > header > div { justify-content: flex-start !important; }
+  body > header nav { order: 1 !important; width: auto !important; border-radius: 99px !important; }
+  #marke { order: 2; margin-left: auto; text-align: right; }
+  #marke > div:first-child, #marke h1, #marke h1 + span { display: none !important; }
+  body > header > div > div:last-child { order: 3 !important; }
+  .tab-pill { border-radius: 99px !important; }
+  button, label, select { transition: transform .18s, box-shadow .18s, filter .18s, background-color .18s, border-color .18s; }
+  button:not(:disabled):hover, label[for]:hover { transform: translateY(-2px); filter: brightness(1.2); box-shadow: 0 6px 18px #22d3ee33; }
+  button:not(:disabled):active { transform: translateY(0); }
+  main .rounded-2xl, main .rounded-3xl { transition: border-color .25s; }
+  main .rounded-2xl:hover, main .rounded-3xl:hover { border-color: #22d3ee55; }
+  @media (prefers-reduced-motion: reduce) { button, label { transition: none; } }
 </style>
 </head>
 <body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
@@ -183,7 +190,7 @@
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       
       <!-- Brand & Active Song Info -->
-      <div class="flex items-center gap-3">
+      <div id="marke" class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-sky-500 to-purple-600 flex items-center justify-center shadow-lg shadow-cyan-500/25 text-zinc-950 font-black text-lg">
           🎙️
         </div>
@@ -284,9 +291,6 @@
             <span>✨</span> Auto-Pausen
           </button>
 
-          <button onclick="loadDemoSong()" class="px-4 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-extrabold shadow-lg shadow-purple-500/20 transition flex items-center gap-1.5">
-            <span>⚡</span> Demo-Track
-          </button>
         </div>
       </div>
 
@@ -396,7 +400,7 @@
 
         <div id="setup-parts-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="col-span-full text-center py-8 text-xs text-zinc-500">
-            Lade oben einen Song oder den Demo-Track, um Parts zuzuweisen.
+            Lade oben einen Song, um Parts zuzuweisen.
           </div>
         </div>
       </div>
@@ -1702,7 +1706,7 @@
         ctx.fillStyle = '#64748b';
         ctx.font = '600 13px Inter, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Lade oben einen Song (und optional eine DaVinci .edl) oder klicke auf „⚡ Demo-Track“', w / 2, h / 2 + 8);
+        ctx.fillText('Lade oben einen Song (und optional eine DaVinci .edl)', w / 2, h / 2 + 8);
         return;
       }
 
@@ -2131,7 +2135,7 @@
       const container = document.getElementById('setup-parts-list');
       if (!container) return;
       if (!state.parts.length) {
-        container.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-zinc-500">Lade oben einen Song oder den Demo-Track, um Parts zuzuweisen.</div>`;
+        container.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-zinc-500">Lade oben einen Song, um Parts zuzuweisen.</div>`;
         return;
       }
 
