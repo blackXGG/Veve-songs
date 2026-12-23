@@ -63,24 +63,54 @@
   .kopf::before, .kopf::after { content: ""; position: absolute; top: 34px; width: 22px; height: 9px; background: var(--auge); box-shadow: 0 0 12px var(--auge); }
   .kopf::before { left: 6px; }
   .kopf::after { right: 6px; }
+  body { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+  header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 12px 20px; border-bottom: 1px solid #ffffff14; }
+  .logo { font-weight: 900; font-size: 1.6rem; letter-spacing: -.06em; }
+  .tabs { display: flex; gap: 4px; padding: 4px; border-radius: 99px; background: #ffffff0d; }
+  .tabs a { padding: 9px 24px; border-radius: 99px; color: #94a3b8; font-weight: 600; text-decoration: none; }
+  .tabs a[aria-current] { background: #f1f5f9; color: #080c14; }
+  .seite { flex: 1; min-height: 0; }
+  .seite[hidden] { display: none; }
+  #songs { display: flex; flex-direction: column; justify-content: center; }
+  #buehne { --w: min(640px, 74vw, (100vh - 220px) * 1.77); }
+  #studio iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #bmd { overflow-y: auto; padding: 6vh 20px; text-align: center; }
+  #bmd h1 { font-size: clamp(3rem, 10vw, 6rem); }
+  .crew { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; max-width: 850px; margin: 5vh auto; }
+  .person {
+    padding: 32px 16px; border-radius: 22px; color: inherit; text-decoration: none; font-weight: 900; font-size: 1.35rem;
+    background: linear-gradient(color-mix(in srgb, var(--auge) 22%, #0f1626), #0f1626); border: 1px solid #ffffff14; transition: transform .2s, border-color .2s;
+  }
+  .person:hover, .person:focus-visible { transform: translateY(-6px); border-color: var(--auge); }
+  .person small { display: block; margin-top: 4px; color: #94a3b8; font-size: .85rem; font-weight: 400; }
+  .kopf { width: 96px; height: 96px; margin-bottom: 18px; }
+  .kopf::before, .kopf::after { top: 46px; width: 30px; height: 12px; }
+  #kanaele { max-width: 850px; margin: 0 auto; }
+  #kanaele a { display: flex; justify-content: space-between; padding: 18px 8px; border-bottom: 1px solid #ffffff1f; color: inherit; font-weight: 600; text-decoration: none; }
+  #kanaele a:hover { background: #ffffff0a; }
+  body:not([data-seite="songs"]) #schnee { display: none; }
+  @media (max-width: 560px) { header { grid-template-columns: 1fr; justify-items: center; gap: 8px; } .tabs a { padding: 8px 18px; } }
 </style>
 </head>
 <body>
-<div class="start">
-<h1>VEVE</h1>
-<main id="buehne"></main>
-<nav>
-  <button class="knopf" id="zufall">Zufallssong</button>
-  <a class="knopf" href="#links">Artists &amp; Links</a>
-  <a class="knopf" id="studio" target="_blank" rel="noopener" hidden>VEVE Studio</a>
-</nav>
-<p id="meldung"></p>
-</div>
-<section id="links">
-  <h2>VEVE &amp; BMD</h2>
-  <p class="info">Die Artists: rBlackX, justMarvin und Damivbs</p>
+<header>
+  <span class="logo">veve</span>
+  <nav class="tabs">
+    <a href="#songs">Songs</a>
+    <a href="#studio">Studio</a>
+    <a href="#bmd">BMD</a>
+  </nav>
+</header>
+<section class="seite" id="songs">
+  <main id="buehne"></main>
+  <p id="meldung"></p>
+</section>
+<section class="seite" id="studio" hidden></section>
+<section class="seite" id="bmd" hidden>
+  <h1>BMD</h1>
+  <p class="info">Die Artists von VEVE</p>
   <div class="crew" id="crew"></div>
-  <nav id="kanaele"></nav>
+  <div id="kanaele"></div>
 </section>
 <canvas id="schnee"></canvas>
 <dialog id="fenster">
@@ -140,11 +170,34 @@ function badgeText(song) {
 
 const fenster = document.getElementById("fenster");
 const inhalt = document.getElementById("inhalt");
-function linkKnopf(name, url) {
-  const a = element("a", "knopf", name);
+let studioUrl = "studio.html";
+
+function link(klasse, url, text) {
+  const a = element("a", klasse, text);
   a.href = url; a.target = "_blank"; a.rel = "noopener";
   return a;
 }
+
+function wechseln() {
+  const wahl = location.hash.slice(1);
+  const seite = ["studio", "bmd"].includes(wahl) ? wahl : "songs";
+  setzeRichtung(0);
+  if (fenster.open) fenster.close();
+  document.body.dataset.seite = seite;
+  document.querySelectorAll(".seite").forEach(el => el.hidden = el.id !== seite);
+  document.querySelectorAll(".tabs a").forEach(a => a.toggleAttribute("aria-current", a.hash === "#" + seite));
+  // Studio erst beim ersten Öffnen laden, danach bleibt es offen
+  const studio = document.getElementById("studio");
+  if (seite === "studio" && !studio.firstChild) {
+    const rahmen = document.createElement("iframe");
+    rahmen.title = "VEVE Studio";
+    rahmen.allow = "microphone; autoplay; clipboard-write; fullscreen";
+    rahmen.src = studioUrl;
+    studio.append(rahmen);
+  }
+  if (seite === "songs") zeigen();
+}
+addEventListener("hashchange", wechseln);
 
 function oeffnen(...teile) {
   setzeRichtung(0);
@@ -166,20 +219,6 @@ function abspielen(song, id) {
   zeile.append(yt);
   oeffnen(video, zeile);
 }
-
-document.getElementById("zufall").onclick = () => {
-  const n = karten.length;
-  if (n < 2) return;
-  setzeRichtung(0);
-  // immer ein anderer Song als der aktuelle
-  let rest = n * 3 + 1 + Math.floor(Math.random() * (n - 1));
-  const knopf = document.getElementById("zufall");
-  knopf.disabled = true;
-  const dreh = setInterval(() => {
-    weiter(1);
-    if (!--rest) { clearInterval(dreh); knopf.disabled = false; }
-  }, 140);
-};
 
 // Schnee
 const flaeche = document.getElementById("schnee"), stift = flaeche.getContext("2d");
@@ -275,7 +314,7 @@ function setzeRichtung(neu) {
 }
 
 addEventListener("pointermove", e => {
-  if (e.pointerType !== "mouse" || fenster.open) return;
+  if (e.pointerType !== "mouse" || fenster.open || document.body.dataset.seite !== "songs") return;
   const x = e.clientX / innerWidth, r = buehne.getBoundingClientRect();
   if (e.clientY < r.top || e.clientY > r.bottom) return setzeRichtung(0);
   setzeRichtung(x < 1/3 ? -1 : x > 2/3 ? 1 : 0);
@@ -284,7 +323,7 @@ document.documentElement.addEventListener("mouseleave", () => setzeRichtung(0));
 addEventListener("scroll", () => setzeRichtung(0));
 addEventListener("blur", () => setzeRichtung(0));
 addEventListener("keydown", e => {
-  if (fenster.open) return;
+  if (fenster.open || document.body.dataset.seite !== "songs") return;
   if (e.key === "ArrowLeft") weiter(-1);
   if (e.key === "ArrowRight") weiter(1);
 });
@@ -299,19 +338,25 @@ addEventListener("resize", zeigen);
 fetch("einstellungen.json", { cache: "no-cache" })
   .then(r => r.json())
   .then(e => {
+    studioUrl = e.studio || studioUrl;
     (e.artists || []).forEach(a => {
-      const person = element("div", "");
+      const karte = link("person", a.youtube || "#bmd", "");
       const kopf = element("div", "kopf");
       kopf.style.setProperty("--auge", a.farbe);
-      person.append(kopf, element("div", "titel", a.name));
-      if (a.youtube) person.append(linkKnopf("YouTube", a.youtube));
-      document.getElementById("crew").append(person);
+      karte.style.setProperty("--auge", a.farbe);
+      karte.append(kopf, a.name, element("small", "", "YouTube-Kanal ↗"));
+      document.getElementById("crew").append(karte);
     });
     [["Unsere Songs auf YouTube", e.youtube], ["SoundCloud", e.soundcloud], ["Discord", e.discord]]
-      .forEach(([name, url]) => { if (url) document.getElementById("kanaele").append(linkKnopf(name, url)); });
-    if (e.studio) { const l = document.getElementById("studio"); l.href = e.studio; l.hidden = false; }
+      .forEach(([name, url]) => {
+        if (!url) return;
+        const zeile = link("", url, "");
+        zeile.append(element("span", "", name), element("span", "", "↗"));
+        document.getElementById("kanaele").append(zeile);
+      });
   })
-  .catch(() => document.getElementById("meldung").textContent = "einstellungen.json konnte nicht geladen werden.");
+  .catch(() => document.getElementById("meldung").textContent = "einstellungen.json konnte nicht geladen werden.")
+  .finally(wechseln);
 
 fetch("songs.json", { cache: "no-cache" })
   .then(r => { if (!r.ok) throw new Error("Datei nicht gefunden"); return r.json(); })
