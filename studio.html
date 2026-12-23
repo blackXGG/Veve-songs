@@ -164,20 +164,28 @@
     }
   </style>
 <style>
-  /* Leiste: Schritte links, Song und Werkzeuge rechts */
-  body > header { background: linear-gradient(#080c14, #0d1424) !important; border: 0 !important; box-shadow: 0 1px 0 #22d3ee40, 0 12px 30px #0006; }
-  body > header > div { justify-content: flex-start !important; }
-  body > header nav { order: 1 !important; width: auto !important; border-radius: 99px !important; }
-  #marke { order: 2; margin-left: auto; text-align: right; }
-  #marke > div:first-child, #marke h1, #marke h1 + span { display: none !important; }
-  body > header > div > div:last-child { order: 3 !important; }
-  .tab-pill { border-radius: 99px !important; }
-  button, label, select { transition: transform .18s, box-shadow .18s, filter .18s, background-color .18s, border-color .18s; }
-  button:not(:disabled):hover, label[for]:hover { transform: translateY(-2px); filter: brightness(1.2); box-shadow: 0 6px 18px #22d3ee33; }
-  button:not(:disabled):active { transform: translateY(0); }
-  main .rounded-2xl, main .rounded-3xl { transition: border-color .25s; }
-  main .rounded-2xl:hover, main .rounded-3xl:hover { border-color: #22d3ee55; }
-  @media (prefers-reduced-motion: reduce) { button, label { transition: none; } }
+  body { background: #080c14 !important; }
+  /* VEVE-Look */
+  main .rounded-2xl, main .rounded-3xl { background-image: none !important; background-color: #0f1626 !important; border-color: #ffffff14 !important; border-radius: 22px !important; box-shadow: none !important; }
+  button, label[for], select { border-radius: 99px !important; font-family: Inter, sans-serif; transition: transform .18s, box-shadow .18s, filter .18s, background-color .18s; }
+  button:not(:disabled):hover, label[for]:hover { transform: translateY(-2px); filter: brightness(1.2); box-shadow: 0 6px 18px #22d3ee40; }
+  .tab-pill { font-size: .95rem !important; color: #94a3b8 !important; background: transparent !important; border: 0 !important; box-shadow: none; }
+  .tab-pill:hover { background: #ffffff14 !important; color: #f1f5f9 !important; }
+  .tab-pill.active { background: #f1f5f9 !important; color: #080c14 !important; }
+  .tab-pill * { color: inherit !important; }
+  /* ganze Leiste links */
+  @media (min-width: 900px) {
+    body { padding-left: 240px; }
+    body > header { position: fixed !important; inset: 0 auto 0 0 !important; width: 240px; z-index: 40; overflow-y: auto; background: #0b111d !important; border: 0 !important; border-right: 1px solid #ffffff14 !important; backdrop-filter: none !important; }
+    body > header > div { flex-direction: column !important; flex-wrap: nowrap !important; align-items: stretch !important; justify-content: flex-start !important; min-height: 100%; padding: 20px 14px !important; gap: 22px !important; }
+    #marke > div:first-child, #marke h1, #marke h1 + span { display: none !important; }
+    #header-song-title { max-width: 100% !important; font-size: .85rem; padding: 0 8px; }
+    body > header nav { order: 2 !important; flex-direction: column; align-items: stretch; width: 100% !important; background: none !important; border: 0 !important; padding: 0 !important; }
+    body > header nav button { flex: none !important; justify-content: flex-start; text-align: left; padding: 12px 16px !important; }
+    body > header > div > div:last-child { order: 3 !important; flex-direction: column; align-items: stretch; margin-top: auto; }
+    body > header > div > div:last-child > * { justify-content: center; }
+    button[onclick="openResetModal()"]::after { content: " Zurücksetzen"; }
+  }
 </style>
 </head>
 <body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
@@ -212,13 +220,13 @@
       <!-- 3 Streamlined Studio Tabs -->
       <nav class="flex items-center gap-1.5 bg-studio-panel p-1.5 rounded-2xl border border-studio-border order-3 lg:order-2 w-full lg:w-auto overflow-x-auto">
         <button onclick="switchTab('setup')" id="tab-btn-setup" class="tab-pill active flex-1 lg:flex-initial px-4 py-2 rounded-xl border border-transparent text-xs font-extrabold text-zinc-400 hover:text-white whitespace-nowrap flex items-center justify-center gap-1.5">
-          <span>✂️</span> 1. Song, Editor & Parts
+          1. Song, Editor & Parts
         </button>
         <button onclick="switchTab('studio')" id="tab-btn-studio" class="tab-pill flex-1 lg:flex-initial px-4 py-2 rounded-xl border border-transparent text-xs font-extrabold text-zinc-400 hover:text-white whitespace-nowrap flex items-center justify-center gap-1.5">
-          <span>🎮</span> 2. Studio Game
+          2. Studio Game
         </button>
         <button onclick="switchTab('export')" id="tab-btn-export" class="tab-pill flex-1 lg:flex-initial px-4 py-2 rounded-xl border border-transparent text-xs font-extrabold text-zinc-400 hover:text-white whitespace-nowrap flex items-center justify-center gap-1.5">
-          <span>💾</span> 3. Export
+          3. Export
         </button>
       </nav>
 
@@ -230,12 +238,12 @@
         </div>
 
         <button onclick="openSetupCodeModal('import')" class="px-3 py-2 rounded-xl bg-studio-card hover:bg-zinc-800 border border-studio-border text-xs font-bold text-zinc-200 transition flex items-center gap-1.5" title="Setup-Code (VEVE4:...) einfügen">
-          <span>📥</span>
+          
           <span class="hidden md:inline">Setup einfügen</span>
         </button>
 
         <button onclick="openSetupCodeModal('export')" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-xs font-bold text-cyan-300 transition flex items-center gap-1.5" title="Setup-Code & .txt für Freunde teilen">
-          <span>📤</span>
+          
           <span class="hidden sm:inline">Setup teilen</span>
         </button>
 
