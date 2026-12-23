@@ -9,11 +9,16 @@
   @property --farbe { syntax: "<color>"; inherits: true; initial-value: #22d3ee; }
   * { box-sizing: border-box; margin: 0; }
   body {
-    height: 100vh; height: 100dvh; overflow: hidden; color: #f1f5f9;
-    font-family: Inter, sans-serif; display: flex; flex-direction: column;
-    justify-content: center; align-items: center; gap: 3vh; transition: --farbe .6s; touch-action: pan-y;
-    background: #080c14 radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--farbe) 28%, transparent), transparent 70%);
+    min-height: 100vh; overflow-x: hidden; color: #f1f5f9;
+    font-family: Inter, sans-serif; transition: --farbe .6s;     background: #080c14 radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--farbe) 28%, transparent), transparent 70%);
   }
+  html { scroll-behavior: smooth; }
+  .start { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3vh; padding: 20px 0; }
+  #buehne { touch-action: pan-y; }
+  #links { padding: 60px 20px; text-align: center; }
+  #links h2 { font-size: 2rem; }
+  #links .crew { flex-wrap: wrap; }
+  .crew .knopf { display: inline-block; margin-top: 10px; }
   h1 { font-size: clamp(2rem, 6vw, 4rem); font-weight: 900; letter-spacing: -.03em; }
   #buehne { position: relative; width: 100%; --w: min(560px, 74vw); height: calc(var(--w) * .5625 + 100px); }
   .karte {
@@ -61,14 +66,22 @@
 </style>
 </head>
 <body>
-<h1>Unsere Songs</h1>
+<div class="start">
+<h1>VEVE</h1>
 <main id="buehne"></main>
 <nav>
   <button class="knopf" id="zufall">Zufallssong</button>
-  <button class="knopf" id="ueber">Über uns</button>
+  <a class="knopf" href="#links">Artists &amp; Links</a>
   <a class="knopf" id="studio" target="_blank" rel="noopener" hidden>VEVE Studio</a>
 </nav>
 <p id="meldung"></p>
+</div>
+<section id="links">
+  <h2>VEVE &amp; BMD</h2>
+  <p class="info">Die Artists: rBlackX, justMarvin und Damivbs</p>
+  <div class="crew" id="crew"></div>
+  <nav id="kanaele"></nav>
+</section>
 <canvas id="schnee"></canvas>
 <dialog id="fenster">
   <div id="inhalt"></div>
@@ -127,7 +140,11 @@ function badgeText(song) {
 
 const fenster = document.getElementById("fenster");
 const inhalt = document.getElementById("inhalt");
-let crew = [];
+function linkKnopf(name, url) {
+  const a = element("a", "knopf", name);
+  a.href = url; a.target = "_blank"; a.rel = "noopener";
+  return a;
+}
 
 function oeffnen(...teile) {
   setzeRichtung(0);
@@ -149,18 +166,6 @@ function abspielen(song, id) {
   zeile.append(yt);
   oeffnen(video, zeile);
 }
-
-document.getElementById("ueber").onclick = () => {
-  const reihe = element("div", "crew");
-  crew.forEach(a => {
-    const person = element("div", "");
-    const kopf = element("div", "kopf");
-    kopf.style.setProperty("--auge", a.farbe);
-    person.append(kopf, element("div", "titel", a.name));
-    reihe.append(person);
-  });
-  oeffnen(element("h2", "", "VEVE"), element("p", "info", "Die Artists von VEVE"), reihe);
-};
 
 document.getElementById("zufall").onclick = () => {
   const n = karten.length;
@@ -271,10 +276,12 @@ function setzeRichtung(neu) {
 
 addEventListener("pointermove", e => {
   if (e.pointerType !== "mouse" || fenster.open) return;
-  const x = e.clientX / innerWidth;
+  const x = e.clientX / innerWidth, r = buehne.getBoundingClientRect();
+  if (e.clientY < r.top || e.clientY > r.bottom) return setzeRichtung(0);
   setzeRichtung(x < 1/3 ? -1 : x > 2/3 ? 1 : 0);
 });
 document.documentElement.addEventListener("mouseleave", () => setzeRichtung(0));
+addEventListener("scroll", () => setzeRichtung(0));
 addEventListener("blur", () => setzeRichtung(0));
 addEventListener("keydown", e => {
   if (fenster.open) return;
@@ -282,8 +289,8 @@ addEventListener("keydown", e => {
   if (e.key === "ArrowRight") weiter(1);
 });
 let startX = 0;
-addEventListener("touchstart", e => startX = e.touches[0].clientX, { passive: true });
-addEventListener("touchend", e => {
+buehne.addEventListener("touchstart", e => startX = e.touches[0].clientX, { passive: true });
+buehne.addEventListener("touchend", e => {
   const dx = e.changedTouches[0].clientX - startX;
   if (!fenster.open && Math.abs(dx) > 40) weiter(dx < 0 ? 1 : -1);
 });
@@ -292,7 +299,16 @@ addEventListener("resize", zeigen);
 fetch("einstellungen.json", { cache: "no-cache" })
   .then(r => r.json())
   .then(e => {
-    crew = e.artists || [];
+    (e.artists || []).forEach(a => {
+      const person = element("div", "");
+      const kopf = element("div", "kopf");
+      kopf.style.setProperty("--auge", a.farbe);
+      person.append(kopf, element("div", "titel", a.name));
+      if (a.youtube) person.append(linkKnopf("YouTube", a.youtube));
+      document.getElementById("crew").append(person);
+    });
+    [["Unsere Songs auf YouTube", e.youtube], ["SoundCloud", e.soundcloud], ["Discord", e.discord]]
+      .forEach(([name, url]) => { if (url) document.getElementById("kanaele").append(linkKnopf(name, url)); });
     if (e.studio) { const l = document.getElementById("studio"); l.href = e.studio; l.hidden = false; }
   })
   .catch(() => document.getElementById("meldung").textContent = "einstellungen.json konnte nicht geladen werden.");

@@ -1,17 +1,11 @@
 {
-  "studio": "",
+  "studio": "studio.html",
+  "discord": "",
+  "soundcloud": "https://soundcloud.com/bmd-270612596",
+  "youtube": "https://www.youtube.com/@rBlackX",
   "artists": [
-    {
-      "name": "rBlackX",
-      "farbe": "#a855f7"
-    },
-    {
-      "name": "JustMarvin",
-      "farbe": "#3b82f6"
-    },
-    {
-      "name": "Damivbs",
-      "farbe": "#22c55e"
-    }
+    { "name": "rBlackX", "farbe": "#3b82f6", "youtube": "https://www.youtube.com/@rBlackX" },
+    { "name": "justMarvin", "farbe": "#a855f7", "youtube": "https://www.youtube.com/@justmxrvn" },
+    { "name": "Damivbs", "farbe": "#22c55e", "youtube": "https://www.youtube.com/@Damivbs" }
   ]
 }
