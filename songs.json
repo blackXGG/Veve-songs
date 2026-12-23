@@ -14,10 +14,10 @@
   {
     "titel": "first christmas",
     "bild": "first-christmas.jpg",
-    "info": "Unser Weihnachtssong",
-    "link": "",
+    "info": "",
+    "link": "https://www.youtube.com/watch?v=pdIn9_RTWD4",
     "status": "Premiere",
-    "premiere": "2026-12-24T18:00:00+01:00",
+    "premiere": "2026-12-24T16:00:00+01:00",
     "farbe": "#ef4444",
     "schnee": true
   }
