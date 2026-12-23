@@ -1,6 +1,6 @@
 [
   {
-    "titel": "frontstreet boys",
+    "titel": "Frontstreet boys",
     "bild": "frontstreet-boys.jpg",
     "link": "https://www.youtube.com/watch?v=HY0QcjaN-yE"
   },
@@ -10,9 +10,9 @@
     "link": "https://www.youtube.com/watch?v=yh0utx2DGkg"
   },
   {
-    "titel": "first christmas",
+    "titel": "First christmas",
     "bild": "first-christmas.jpg",
-    "info": "Unser Weihnachtssong",
+    "info": "",
     "link": "https://www.youtube.com/watch?v=pdIn9_RTWD4",
     "status": "Premiere",
     "premiere": "2026-12-24T16:00:00+01:00"
