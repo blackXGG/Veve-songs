@@ -10,7 +10,7 @@
   * { box-sizing: border-box; margin: 0; }
   body {
     min-height: 100vh; overflow-x: hidden; color: #f1f5f9;
-    font-family: Inter, sans-serif; transition: --farbe .6s;     background: #080c14 radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--farbe) 28%, transparent), transparent 70%);
+    font-family: Inter, sans-serif; transition: --farbe .6s; background: #080c14 radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--farbe) 28%, transparent), transparent 70%);
   }
   html { scroll-behavior: smooth; }
   .start { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3vh; padding: 20px 0; }
@@ -24,7 +24,7 @@
   .karte {
     position: absolute; left: 50%; top: 0; width: var(--w);
     color: inherit; text-decoration: none; text-align: center;
-    transition: transform .5s cubic-bezier(.2,.8,.2,1), opacity .5s;
+    transition: transform .5s cubic-bezier(.2,.8,.2,1), opacity .5s, visibility .5s;
   }
   .bild {
     position: relative; aspect-ratio: 16/9; border-radius: 18px; overflow: hidden;
@@ -301,9 +301,11 @@ function bauen(songs) {
 
 function platz(a, d, breite) {
   const weit = Math.abs(d);
+  const sichtbar = weit <= 1;
   a.style.transform = `translateX(calc(-50% + ${d * breite * .72}px)) scale(${d ? .72 : 1})`;
-  a.style.opacity = weit > 2 ? 0 : 1 - weit * .35;
-  a.style.pointerEvents = weit > 2 ? "none" : "auto";
+  a.style.opacity = sichtbar ? 1 - weit * .35 : 0;
+  a.style.visibility = sichtbar ? "visible" : "hidden";
+  a.style.pointerEvents = d === 0 ? "auto" : "none";
   a.style.zIndex = 100 - weit;
   a.classList.toggle("aktiv", d === 0);
   a.classList.toggle("links", d < 0);
@@ -316,9 +318,11 @@ function zeigen() {
     let d = ((i - aktiv) % n + n) % n;
     if (d > n / 2) d -= n;
     // Seitenwechsel: unsichtbar rüberspringen statt quer durchs Bild
-    if (k.d !== undefined && Math.abs(d - k.d) > 1) {
+    const sprung = k.d !== undefined && Math.abs(d - k.d) > 1;
+    if (sprung) {
       k.a.style.transition = "none";
-      platz(k.a, d + Math.sign(d), breite);
+      k.a.style.visibility = "hidden";
+      platz(k.a, d + Math.sign(d || 1), breite);
       k.a.style.opacity = 0;
       k.a.offsetWidth;
       k.a.style.transition = "";
