@@ -16,9 +16,13 @@
     "bild": "first-christmas.jpg",
     "info": "",
     "link": "https://www.youtube.com/watch?v=pdIn9_RTWD4",
-    "status": "Premiere",
-    "premiere": "2026-12-24T16:00:00+01:00",
     "farbe": "#ef4444",
     "schnee": true
   }
+    {
+    "titel": "Tworepublic",
+    "bild": "out-of-sync.jpg",
+    "link": "",
+    "farbe": "#EC1713"
+  },
 ]
